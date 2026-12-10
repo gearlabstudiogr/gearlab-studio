@@ -1,0 +1,8 @@
+{
+  "name": "gearlab-studio",
+  "compatibility_date": "2026-12-10",
+  "assets": {
+    "directory": "./public",
+    "html_handling": "auto-trailing-slash"
+  }
+}
