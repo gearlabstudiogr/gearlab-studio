@@ -1,0 +1,4 @@
+/*
+  Content-Security-Policy: script-src 'self' 'sha256-Dus6Tc0YRiuON+dcS7gN16feh0W2TZffD+1vxijb/aY='; object-src 'none'; base-uri 'self'; form-action 'self' https://formsubmit.co
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
