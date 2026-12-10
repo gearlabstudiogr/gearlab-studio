@@ -2,4 +2,4 @@
 
 Source repository for the GearLab Studio website.
 
-Deployment target: Cloudflare Pages.
+Deployment target: Cloudflare Workers.
