@@ -15,12 +15,23 @@ if(['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','PageDown','PageUp'].includes
 e.preventDefault();go(Math.min(7,Math.max(0,current+(['ArrowRight','ArrowDown','PageDown'].includes(e.key)?1:-1))))}})
 function mark(i){current=i;$('#count').firstChild.nodeValue='0'+(i+1)+' ';$('meter').value=i+1;next.textContent=i===7?'ΑΡΧΗ':'SCROLL'}
 if('IntersectionObserver' in window){
-const progress=new IntersectionObserver(items=>{for(let item of items)if(item.isIntersecting)mark(sections.indexOf(item.target))},{rootMargin:'-48% 0px -48% 0px'})
+let progress, resizeFrame
+function trackCenter(){
+ progress?.disconnect()
+ const margin=Math.max(0,Math.floor((innerHeight-1)/2))
+ progress=new IntersectionObserver(items=>{
+  for(const item of items)if(item.isIntersecting)mark(sections.indexOf(item.target))
+ },{rootMargin:'-'+margin+'px 0px -'+margin+'px 0px'})
+ sections.forEach(s=>progress.observe(s))
+}
+trackCenter()
+addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(trackCenter)})
+new IntersectionObserver(([entry])=>entry.target.classList.toggle('in-frame',entry.isIntersecting)).observe(sections[0])
 const enter=new IntersectionObserver(items=>{for(const item of items)if(item.isIntersecting){
 item.target.classList.add('seen');enter.unobserve(item.target)
 }})
-sections.forEach(s=>{progress.observe(s);enter.observe(s)})
-}else addEventListener('scroll',()=>mark(Math.min(7,Math.round(scrollY/innerHeight))),{passive:true})
+sections.forEach(s=>{enter.observe(s)})
+}else {sections[0].classList.add("in-frame");addEventListener('scroll',()=>mark(Math.min(7,Math.round(scrollY/innerHeight))),{passive:true})}
 const texts=[$('#service').textContent,'Ο επισκέπτης επιλέγει υπηρεσία, προτείνει ημέρα και σου στέλνει αίτημα για να επιβεβαιώσεις το ραντεβού.','Σχεδιάζουμε κατάλογο, σελίδες προϊόντων και καλάθι. Η προσφορά προσαρμόζεται στο μέγεθος του καταστήματος.']
 all('.tabs button').forEach((b,i)=>b.onclick=()=>{all('.tabs button').forEach(c=>c.setAttribute('aria-selected',c===b));$('#service').textContent=texts[i]});$('.tabs button').click()
 const req=$('#request')
