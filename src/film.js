@@ -21,7 +21,24 @@ if(gl){
 const orb=$('#orb'),sky=$('#sky'),next=$('#next'),head=$('header'),menu=$('#menu')
 function toggle(on){head.classList.toggle('open',on);menu.setAttribute('aria-expanded',on)}
 menu.onclick=()=>toggle(!head.classList.contains('open'))
-function go(i){toggle(false);lenis.scrollTo(i*lenis.limit/7,{immediate:reduced,duration:Math.min(1.9,.8+Math.abs(i-progress)*.23),force:true})}
+let navigating=0,settle,touching=false,inMotion=false
+function cancelNav(){inMotion=false;navigating++;clearTimeout(settle)}
+function go(i){
+ toggle(false);cancelNav();inMotion=true
+ const id=navigating,start=scrollY,begin=performance.now(),duration=reduced?0:Math.min(1350,520+Math.abs(i-progress)*160)
+ function step(now){
+  if(id!==navigating)return
+  let f=duration?clamp((now-begin)/duration):1
+  let dest=i*lenis.limit/7
+  lenis.scrollTo(start+(dest-start)*f*f*(3-2*f),{immediate:true,force:true})
+  if(f<1)requestAnimationFrame(step)
+  else {inMotion=false;draw(i);rest()}
+ }
+ requestAnimationFrame(step)
+}
+addEventListener('wheel',cancelNav,{passive:true})
+addEventListener('touchstart',cancelNav,{passive:true})
+
 all('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go))
 next.onclick=()=>go((current+1)%8)
 addEventListener('keydown',e=>{if($('dialog[open]'))return;if(e.key==='Escape')toggle(false);let dir=['PageDown','ArrowDown','ArrowRight'].includes(e.key)?1:['PageUp','ArrowUp','ArrowLeft'].includes(e.key)?-1:0;if(dir){e.preventDefault();go(Math.min(7,Math.max(0,current+dir)))}})
@@ -58,12 +75,12 @@ function openModal(d){lenis.stop();d.showModal()}
 all('dialog').forEach(d=>{d.onclose=()=>lenis.start();d.querySelector('button').onclick=()=>d.close();d.onclick=e=>{if(e.target===d&& !d.matches(':hover'))d.close()}})
 $('#enlarge').onclick=()=>openModal($('#detail'))
 all('[data-request]').forEach(b=>b.onclick=()=>{$('h3').textContent=b.dataset.request||'Δωρεάν δείγμα';$('#plan').value=b.dataset.request||'Δεν έχω αποφασίσει';openModal(req)})
-let settle,touching=false
+
 addEventListener('touchstart',()=>{touching=true;clearTimeout(settle)},{passive:true})
 function rest(){
- clearTimeout(settle);settle=setTimeout(()=>{if(touching||$('dialog[open]'))return
+ clearTimeout(settle);settle=setTimeout(()=>{if(inMotion||touching||$('dialog[open]'))return
  let d=progress-current
- if(Math.abs(d)>.09)lenis.scrollTo(current*lenis.limit/7,{duration:.45,immediate:reduced})
+ if(Math.abs(d)>.09)go(current)
  },245)
 }
 addEventListener('touchend',()=>{touching=false;rest()},{passive:true})
