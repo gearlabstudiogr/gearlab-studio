@@ -1,0 +1,1 @@
+document.querySelectorAll('[data-project]').forEach(a=>a.addEventListener('click',()=>{const m=document.querySelector('#lead textarea[name="message"]');if(m&&!m.value.trim())m.value='Ενδιαφέρομαι για ιστοσελίδα παρόμοια με το '+a.dataset.project+'.';}));
