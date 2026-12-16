@@ -19,7 +19,29 @@ main section:last-of-type{justify-content:center}
 figure{box-shadow:none}.actions{gap:14px;flex-wrap:wrap}
 }
 @media(prefers-reduced-motion:no-preference){main section.seen:not(:first-of-type) article,.seen figure{animation:appearGL .38s ease-out both}@keyframes appearGL{from{opacity:.68;transform:translateY(12px)}to{opacity:1;transform:none}}}
-@media(min-width:1001px) and (prefers-reduced-motion:no-preference){@supports(animation-timeline:view()){.scrollshot:before{animation:zoomGL linear both;animation-timeline:view()}@keyframes zoomGL{from{transform:scale(1.09)}to{transform:none}}}}</style><body><main>
+@media(min-width:1001px) and (prefers-reduced-motion:no-preference){@supports(animation-timeline:view()){.scrollshot:before{animation:zoomGL linear both;animation-timeline:view()}@keyframes zoomGL{from{transform:scale(1.09)}to{transform:none}}}}/* Motion stays on transform and opacity. The browser owns scrolling. */
+@media(prefers-reduced-motion:no-preference){
+#orb img{animation:glFloat 5.6s ease-in-out infinite alternate}
+@keyframes glFloat{from{transform:translate3d(0,2%,0) rotate(-3deg)}to{transform:translate3d(0,-2%,0) rotate(4deg)}}
+main section:first-of-type article{animation:glTitle .75s ease-out both}
+@keyframes glTitle{from{opacity:.15;transform:translateY(20px)}to{opacity:1;transform:none}}
+main section.seen:not(:first-of-type) article{animation:glTitle .55s ease-out both}
+main section.seen figure{animation:glPhoto .7s ease-out both}
+@keyframes glPhoto{from{transform:translate3d(6%,0,0) scale(.93);opacity:.5}to{transform:none;opacity:1}}
+#gallery[open] #mock .filmimg{animation:glLens 8s ease-in-out infinite alternate}
+@keyframes glLens{from{transform:scale(1)}to{transform:scale(1.09) translateX(-1%)}}
+body:has(dialog[open]) #orb img{animation-play-state:paused}
+@supports (animation-timeline:view()) and (animation-range:entry 0% entry 100%){
+main section{view-timeline-name:--chapter}
+#orb{animation:glTurn 1s linear both;animation-timeline:--chapter;animation-range:exit 0% exit 90%}
+@keyframes glTurn{from{transform:translate(-50%,-50%) rotate(-8deg)}to{transform:translate(-43%,-12%) rotate(53deg) scale(1.36);opacity:.08}}
+main section.seen:not(:first-of-type) article,main section.seen figure{animation-duration:1s;animation-timing-function:linear;animation-timeline:--chapter;animation-range:entry 6% entry 53%}
+main section figure>img{animation:glFocus 1s linear both;animation-timeline:--chapter;animation-range:entry 20% exit 80%}
+@keyframes glFocus{from{transform:scale(1.09) translateY(-3%)}to{transform:scale(1.09) translateY(3%)}}
+main section:nth-of-type(2)::before,main section:last-of-type::before{content:'';position:absolute;pointer-events:none;width:min(75vw,72svh);aspect-ratio:1;right:-8%;top:12%;background:url(assets/g.webp) center/contain no-repeat;opacity:.13;animation:glEcho 1s linear both;animation-timeline:--chapter}
+@keyframes glEcho{from{transform:translateY(14%) rotate(50deg)}to{transform:translateY(-8%) rotate(126deg)}}
+}
+}</style><body><main>
 <div id="sky"></div>
 <header><button data-go="0" aria-label="Αρχική"><img src="assets/logo.jpg" alt="GearLab Studio"></button><nav><button data-look="3">Στυλ</button><button data-go="1">Υπηρεσίες</button><button data-go="3">Έργα</button><button data-go="5">Πακέτα</button><button data-go="6">Συχνές ερωτήσεις</button></nav><button class="outline" data-go="7">Ας μιλήσουμε</button><button id="menu" aria-expanded="false" aria-label="Μενού"><i></i><i></i></button></header>
 <section><div id="orb"><img src="assets/g.webp" alt=""></div><article><small>Web design & development</small><h1>GearLab<br>Studio<span>.</span></h1><p>Σχεδιάζουμε ιστοσελίδες για μικρές επιχειρήσεις, με το δικό σου ύφος και στόχο.</p><div class="actions"><button class="cta" data-request>Ζήτησε δωρεάν δείγμα</button><button class="line" data-go="3">Δες τα έργα</button></div></article></section>
