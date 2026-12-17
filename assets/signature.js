@@ -1,18 +1,18 @@
 (()=>{
 const $=s=>document.querySelector(s),g=$('#gallery'),form=$('#lead'),dir=$('#direction'),plan=$('#plan'),sig=form.elements.signature,choices=$('#choices'),mock=$('#mock'),reduce=matchMedia('(prefers-reduced-motion: reduce)'),demo='https://lyrion-art-of-form-demo.grittypin512.chatgpt.site'
 const names=[...dir.options].slice(1).map(o=>o.text),info=['Καθαρή παρουσίαση, με τις υπηρεσίες, το ωράριο και την επικοινωνία σε πρώτο πλάνο.','Δυναμική τυπογραφία και διακριτική κίνηση, όπως στο GearLab Daily.','Η συλλογή στο επίκεντρο, με μεγάλες φωτογραφίες και διακριτική τυπογραφία.','Μια ιστοσελίδα που γίνεται εμπειρία. Το φως ακολουθεί την κύλιση και αποκαλύπτει την υφή του ασημιού.','Αφετηρία είναι η δική σας ιδέα. Διαλέξτε όσα στοιχεία σας άρεσαν ή προτείνετε μια νέα κατεύθυνση.']
-const sample=['<div class="plain">ATELIER &nbsp; / &nbsp; ATHENS<b>Χώρος για<br>νέες ιδέες.</b>Αρχιτεκτονική μελέτη ↗</div>','<img class="modern" src="assets/daily.webp" alt="GearLab Daily">','<div class="studioType">LYRION<div>THE ART OF JEWELRY</div><img src="assets/reveal.webp" alt="Κόσμημα LYRION"></div>','<img class="filmimg" src="assets/reveal.webp" alt="Ασημένιο δαχτυλίδι LYRION"><div class="front">LYRION<div>Χειροποίητα κοσμήματα</div></div>','<div class="custom">Your brand.</div><img src="assets/g.webp" alt="">']
+const sample=['<div class="plain">ATELIER &nbsp; / &nbsp; ATHENS<b>Χώρος για<br>νέες ιδέες.</b>Αρχιτεκτονική μελέτη</div>','<img class="modern" src="assets/daily.webp" alt="GearLab Daily">','<div class="studioType">LYRION<div>THE ART OF JEWELRY</div><img src="assets/reveal.webp" alt="Κόσμημα LYRION"></div>','<img class="filmimg" src="assets/reveal.webp" alt="Ασημένιο δαχτυλίδι LYRION"><div class="front">LYRION<div>Χειροποίητα κοσμήματα</div></div>','<div class="custom">Your brand.</div><img src="assets/g.webp" alt="">']
 let pos=3,phone=false,x,y
 const pressed=(b,v)=>b.setAttribute('aria-pressed',String(v))
 function render(i){
  pos=(i+5)%5;mock.innerHTML=sample[pos]
- if(pos===3||pos===2){let link=document.createElement("a");link.id="liveLink";link.href=pos===3?demo:"https://lyrion.gr";link.target="_blank";link.rel="noopener";link.textContent=pos===3?"Live demo ↗":"LYRION.gr ↗";mock.append(link)}
+ if(pos===3||pos===2){let link=document.createElement("a");link.id="liveLink";link.href=pos===3?demo:"https://lyrion.gr";link.target="_blank";link.rel="noopener";link.textContent=pos===3?"Live demo":"LYRION.gr";mock.append(link)}
  $('#lookName').textContent=names[pos];$('#pitch').textContent=info[pos]
  $('#tag').textContent=['Essential · Concept','GearLab Daily','Lyrion · Standard preview','Lyrion · Cinematic concept','Custom design'][pos]
  Array.from(choices.children).forEach((b,k)=>pressed(b,k===pos))
  const tab=choices.children[pos];choices.scrollLeft=tab.offsetLeft-choices.offsetLeft-(choices.clientWidth-tab.offsetWidth)/2
  pressed($('#classic'),pos===2);pressed($('#film'),pos===3)
- $('#visit').hidden=pos!==2&&pos!==3;$('#visit').href=pos===2?'https://lyrion.gr':demo;$('#visit').textContent=pos===2?'Δείτε το κατάστημα ↗':'Δείτε το LYRION Cinematic ↗'
+ $('#visit').hidden=pos!==2&&pos!==3;$('#visit').href=pos===2?'https://lyrion.gr':demo;$('#visit').textContent=pos===2?'Δείτε το κατάστημα':'Δείτε το LYRION Cinematic'
  if(!reduce.matches){mock.animate([{opacity:.3,transform:'translateX(4%)'},{opacity:1,transform:'none'}],{duration:480});$('#lookName').animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:360})}
 }
 $('#compare').insertAdjacentHTML('beforeend','<a id="visit" class="line" target="_blank" rel="noopener"></a>')
