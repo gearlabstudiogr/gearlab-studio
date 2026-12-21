@@ -24,9 +24,32 @@ function sync(){
  feature.checked=isShop;sig.checked=cin
  if(cin)dir.selectedIndex=4;else if(dir.selectedIndex===4)dir.selectedIndex=0
 }
-plan.onchange=sync
-type.onchange=()=>{const i=plan.selectedIndex;feature.checked=type.value==='E-shop';if(i)plan.selectedIndex=(i-1)%4+1+(feature.checked?4:0)}
-dir.onchange=()=>{const e=type.value==='E-shop';sig.checked=dir.selectedIndex===4;if(sig.checked)plan.selectedIndex=e?8:4;else if(plan.value.includes('Signature'))plan.selectedIndex=0;try{sessionStorage.setItem('gl-direction-v1',dir.value)}catch{}}
+const heading=$('#request h3'),styleKey='gl-direction-v1'
+const signaturePlan=shop=>shop?'Signature Cinematic E-shop':'GearLab Signature'
+const setHeading=()=>{heading.textContent=plan.selectedIndex>0?plan.options[plan.selectedIndex].text:'Το δικό σας έργο'}
+plan.onchange=()=>{sync();setHeading()}
+type.onchange=()=>{
+ const i=plan.selectedIndex,isShop=type.value==='E-shop'
+ feature.checked=isShop
+ if(i>0)plan.selectedIndex=(i-1)%4+1+(isShop?4:0)
+ setHeading()
+}
+dir.onchange=e=>{
+ const packageType=e?.detail?.packageType,cin=dir.selectedIndex===4
+ if(cin&&(packageType==='0'||packageType==='1')){
+   plan.value=signaturePlan(packageType==='1');sync()
+ }else{
+   sig.checked=cin
+   if(cin&&plan.selectedIndex<=0)plan.value=signaturePlan(type.value==='E-shop')
+   else if(!cin&&plan.value.includes('Signature'))plan.selectedIndex=0
+ }
+ setHeading()
+ try{sessionStorage.setItem(styleKey,dir.value)}catch{}
+}
+try{
+ const saved=sessionStorage.getItem(styleKey)
+ if([...dir.options].slice(1).some(o=>o.value===saved)){dir.value=saved;sig.checked=dir.selectedIndex===4}
+}catch{}
 
 const preview=$('#preview')
 let chosen=0
@@ -55,7 +78,6 @@ $('#selectPlan').onclick=()=>{
 }
 $('#seeDemo').addEventListener('click',()=>{preview.close();$('#gallery').dataset.shop=String(shop)},true)
 document.querySelectorAll('[data-look]:not(#seeDemo)').forEach(b=>b.addEventListener('click',()=>delete $('#gallery').dataset.shop))
-$('#choose').addEventListener('click',()=>{if($('#gallery').dataset.shop==='1'&&dir.selectedIndex===4){plan.selectedIndex=8;sync()}})
 $('#comparePlans').onclick=()=>{
  $('#matrixTitle').textContent=shop?'Πακέτα E-shop':'Ιστοσελίδες'
  const list=[...rows[shop],['Cinematic scrolling',3],['3D εμπειρία',3]]

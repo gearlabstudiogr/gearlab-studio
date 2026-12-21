@@ -1,5 +1,5 @@
 (()=>{
-const $=s=>document.querySelector(s),g=$('#gallery'),form=$('#lead'),dir=$('#direction'),plan=$('#plan'),sig=form.elements.signature,choices=$('#choices'),mock=$('#mock'),reduce=matchMedia('(prefers-reduced-motion: reduce)'),demo='https://lyrion-art-of-form-demo.grittypin512.chatgpt.site'
+const $=s=>document.querySelector(s),g=$('#gallery'),dir=$('#direction'),plan=$('#plan'),choices=$('#choices'),mock=$('#mock'),reduce=matchMedia('(prefers-reduced-motion: reduce)'),demo='https://lyrion-art-of-form-demo.grittypin512.chatgpt.site'
 const names=[...dir.options].slice(1).map(o=>o.text),info=['Καθαρή παρουσίαση, με τις υπηρεσίες, το ωράριο και την επικοινωνία σε πρώτο πλάνο.','Δυναμική τυπογραφία και διακριτική κίνηση, όπως στο GearLab Daily.','Η συλλογή στο επίκεντρο, με μεγάλες φωτογραφίες και διακριτική τυπογραφία.','Μια ιστοσελίδα που γίνεται εμπειρία. Το φως ακολουθεί την κύλιση και αποκαλύπτει την υφή του ασημιού.','Αφετηρία είναι η δική σας ιδέα. Διαλέξτε όσα στοιχεία σας άρεσαν ή προτείνετε μια νέα κατεύθυνση.']
 const sample=['<div class="plain">ATELIER &nbsp; / &nbsp; ATHENS<b>Χώρος για<br>νέες ιδέες.</b>Αρχιτεκτονική μελέτη</div>','<img class="modern" src="assets/daily.webp" alt="GearLab Daily">','<div class="studioType">LYRION<div>THE ART OF JEWELRY</div><img src="assets/reveal.webp" alt="Κόσμημα LYRION"></div>','<img class="filmimg" src="assets/reveal.webp" alt="Ασημένιο δαχτυλίδι LYRION"><div class="front">LYRION<div>Χειροποίητα κοσμήματα</div></div>','<div class="custom">Your brand.</div><img src="assets/g.webp" alt="">']
 let pos=3,phone=false,x,y
@@ -30,13 +30,12 @@ g.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault()
 $('#scene').ontouchstart=e=>{x=e.touches[0].clientX;y=e.touches[0].clientY}
 $('#scene').ontouchend=e=>{const t=e.changedTouches[0],d=x-t.clientX;if(Math.abs(d)>45&&Math.abs(d)>Math.abs(y-t.clientY)*1.5)render(pos+(d>0?1:-1))}
 g.onscroll=()=>{if(reduce.matches)return;const f=$('#cinema'),p=Math.min(1,Math.max(0,1-f.getBoundingClientRect().top/g.clientHeight));f.style.setProperty('--zoom',1.33-.3*p);f.style.setProperty('--rise',(1-p)*75+'px')}
-const key='gl-direction-v1'
-function remember(){try{sessionStorage.setItem(key,dir.value)}catch{}}
-function sync(){sig.checked=dir.selectedIndex===4;if(sig.checked)plan.value='GearLab Signature';else if(plan.value==='GearLab Signature')plan.selectedIndex=0;remember()}
-try{const saved=sessionStorage.getItem(key);if(names.includes(saved)){dir.value=saved;sync()}}catch{}
-dir.onchange=sync
-plan.onchange=()=>{if(plan.value==='GearLab Signature'){dir.selectedIndex=4;sync()}}
-function pick(i){g.close();dir.selectedIndex=i+1;sync();$('#request').showModal();$('#request').scrollTop=0;$('#request h3').textContent=i===3?'GearLab Signature':'Το δικό σας έργο'}
+function pick(i){
+ const packageType=g.dataset.shop
+ g.close();dir.selectedIndex=i+1
+ dir.dispatchEvent(new CustomEvent('change',{detail:{packageType}}))
+ $('#request').showModal();$('#request').scrollTop=0
+}
 $('#choose').onclick=()=>pick(pos);$('#suggest').onclick=()=>pick(-1)
 document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>pick(+b.dataset.pick))
 document.querySelectorAll('[data-request]').forEach(b=>{let old=b.onclick;b.onclick=e=>{let prev=plan.value;old(e);if(!b.dataset.request)plan.value=prev;$('#request').scrollTop=0}})
