@@ -40,3 +40,48 @@ $('#choose').onclick=()=>pick(pos);$('#suggest').onclick=()=>pick(-1)
 document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>pick(+b.dataset.pick))
 document.querySelectorAll('[data-request]').forEach(b=>{let old=b.onclick;b.onclick=e=>{let prev=plan.value;old(e);if(!b.dataset.request)plan.value=prev;$('#request').scrollTop=0}})
 })()
+
+;(() => {
+  const form=document.querySelector('#lead')
+  if(!form || location.origin!=='https://gearlab-studio.gearlabstudio-gr-431.workers.dev') return
+  const status=form.querySelector('#form-status'), submit=form.querySelector('[type=submit]')
+  const email=form.querySelector('a[href^="mailto:"]'), details=email.closest('details')
+  const base=email.href
+  function prepare(){
+    const rows=[]
+    for(const [key,value] of new FormData(form)){
+      if(!key.startsWith('_') && value) rows.push(key+': '+value)
+    }
+    const body=rows.join('\r\n')
+    email.href=base+'?subject='+encodeURIComponent(form.elements._subject.value)+'&body='+encodeURIComponent(body)
+    return body
+  }
+  email.addEventListener('click',prepare)
+  form.addEventListener('submit',async event=>{
+    event.preventDefault()
+    if(submit.disabled || form.elements._honey.value) return
+    const data=new FormData(form)
+    data.delete('_next')
+    const controller=new AbortController()
+    const timer=setTimeout(()=>controller.abort(),20000)
+    submit.disabled=true
+    status.hidden=false
+    status.textContent='Αποστολή αιτήματος…'
+    try {
+      const response=await fetch(form.action.replace('formsubmit.co/','formsubmit.co/ajax/'),{
+        method:'POST',headers:{Accept:'application/json'},body:data,signal:controller.signal
+      })
+      const result=await response.json()
+      if(!response.ok || String(result.success)!=='true' || /activat|confirm your email/i.test(result.message||'')) throw Error()
+      location.assign('/thanks/')
+    } catch {
+      submit.disabled=false
+      status.textContent='Δεν επιβεβαιώθηκε η αποστολή. Τα στοιχεία σου παραμένουν εδώ. Πάτησε «Άνοιγμα εφαρμογής email» και μετά «Αποστολή» ή αντέγραψε το αίτημα.'
+      details.open=true
+      const copy=form.querySelector('#copy-text')
+      copy.value=prepare()
+      copy.hidden=false
+      status.scrollIntoView({block:'center'})
+    } finally { clearTimeout(timer) }
+  })
+})()
