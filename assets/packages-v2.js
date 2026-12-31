@@ -7,6 +7,8 @@ const brief=[['Μία σελίδα, επικοινωνία και χάρτης.'
 const rows=[
 [['Σελίδες',['1','Έως 5','Έως 10','Συμφωνία']],['Προσαρμογή σε κινητά',0],['Επικοινωνία και χάρτης',0],['Social media',0],['Φόρμα επικοινωνίας',1],['Αιτήματα ραντεβού',1],['Βασικό SEO',1],['Εξατομικευμένο design',2],['Πάνελ διαχείρισης',2],['Δύο γλώσσες',2],['Λογότυπο',2],['Animations',2],['Κύκλοι διορθώσεων',['1','2','3','Συμφωνία']]],
 [['Προσθήκη προϊόντων χωρίς όριο από εμάς',0],['Διαχείριση προϊόντων',0],['Καλάθι αγορών',0],['Online πληρωμές',0],['Διαχείριση παραγγελιών',0],['Διαχείριση αποθέματος',0],['Λογαριασμοί πελατών',1],['Εκπτωτικοί κωδικοί',1],['Αναζήτηση και φίλτρα',1],['Αγαπημένα προϊόντα',2],['Δύο γλώσσες',2],['Προηγμένα animations',2]]]
+const logo='Λογότυπο / εταιρική ταυτότητα', request=$('#request')
+function toggleLogo(active){request.classList.toggle('logo-only',active);request.querySelectorAll('.website-only input,.website-only select,.website-only textarea').forEach(el=>el.disabled=active)}
 let shop=0
 const value=i=>shop?names[i]+' E-shop':i===3?'GearLab Signature':names[i]
 const price=i=>prices[shop][i]+' €'
@@ -19,6 +21,9 @@ function render(k){
 }
 tabs.forEach((b,i)=>b.onclick=()=>render(i));render(0)
 function sync(){
+ const isLogo=plan.value===logo;toggleLogo(isLogo)
+ if(isLogo){type.value=logo;feature.checked=false;sig.checked=false;dir.selectedIndex=0;return}
+ if(type.value===logo)type.selectedIndex=0
  const isShop=plan.value.endsWith(' E-shop'),cin=plan.value.includes('Signature')
  if(isShop)type.value='E-shop';else if(type.value==='E-shop')type.selectedIndex=0
  feature.checked=isShop;sig.checked=cin
@@ -28,13 +33,17 @@ const heading=$('#request h3'),styleKey='gl-direction-v1'
 const signaturePlan=shop=>shop?'Signature Cinematic E-shop':'GearLab Signature'
 const setHeading=()=>{heading.textContent=plan.selectedIndex>0?plan.options[plan.selectedIndex].text:'Το δικό σας έργο'}
 plan.onchange=()=>{sync();setHeading()}
+document.querySelectorAll('[data-request]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.request===logo){plan.value=logo;sync();setHeading()}else if(plan.value===logo){plan.selectedIndex=0;sync();setHeading()}}))
 type.onchange=()=>{
+ if(type.value===logo){plan.value=logo;sync();setHeading();return}
+ if(plan.value===logo){plan.selectedIndex=0;toggleLogo(false);setHeading()}
  const i=plan.selectedIndex,isShop=type.value==='E-shop'
  feature.checked=isShop
  if(i>0)plan.selectedIndex=(i-1)%4+1+(isShop?4:0)
  setHeading()
 }
 dir.onchange=e=>{
+ if(plan.value===logo){plan.selectedIndex=0;type.selectedIndex=0;toggleLogo(false)}
  const packageType=e?.detail?.packageType,cin=dir.selectedIndex===4
  if(cin&&(packageType==='0'||packageType==='1')){
    plan.value=signaturePlan(packageType==='1');sync()
