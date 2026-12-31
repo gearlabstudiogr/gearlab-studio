@@ -14,7 +14,12 @@ const value=i=>shop?names[i]+' E-shop':i===3?'GearLab Signature':names[i]
 const price=i=>prices[shop][i]+' €'
 const tabs=[...document.querySelectorAll('#kinds button')],cards=[...document.querySelectorAll('.plans button')]
 function render(k){
- shop=k;tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===k))
+ tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===k))
+ const isLogo=k===2
+ $('#logo-packages').hidden=!isLogo
+ for(const selector of ['#sig','.plans','#comparePlans','#web-price-note'])$(selector).hidden=isLogo
+ if(isLogo)return
+ shop=k
  cards.forEach((b,i)=>{b.querySelector('strong').textContent=price(i);b.querySelector('label').textContent=brief[k][i]})
  $('#sig u').textContent=price(3)
  $('#comparePlans').textContent=k?'Σύγκριση πακέτων E-shop':'Σύγκριση ιστοσελίδων'
